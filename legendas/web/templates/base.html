@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Legendas Local{% endblock %}</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <header><strong>Legendas Local</strong></header>
+  <div class="layout">
+    <nav aria-label="Trabalhos">
+      <h2>Trabalhos</h2>
+      <ul>
+        {% for j in jobs %}
+        <li{% if j.id == current_id %} class="current" aria-current="page"{% endif %}><a href="/jobs/{{ j.id }}">{{ j.name }}</a></li>
+        {% endfor %}
+      </ul>
+      <p><a href="/novo">+ Novo trabalho</a></p>
+    </nav>
+    <main>
+      {% if message %}<p class="message" role="alert">{{ message }}</p>{% endif %}
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</body>
+</html>

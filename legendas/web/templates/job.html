@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}{{ job.name }} · Legendas Local{% endblock %}
+{% block content %}
+<h1>{{ job.name }}</h1>
+<p>{{ variant_label }}
+  {% if source_name %}· Filme: {{ source_name }}{% if source_missing %} (o arquivo original não está mais na pasta){% endif %}
+  {% else %}· sem filme (modo de teste){% endif %}</p>
+
+<ol class="steps" data-job="{{ job.id }}">
+  {% for s in steps %}
+  <li class="step{% if not s.runnable %} step-soon{% endif %}" data-step="{{ s.name or '' }}" data-runnable="{{ 1 if s.runnable else 0 }}" data-status="{{ s.status }}">
+    <span class="number">{{ s.number }}</span>
+    <span class="label">{{ s.label }}</span>
+    {% if not s.runnable %}
+      <span class="chip">em breve</span>
+    {% else %}
+      <span class="chip chip-{{ s.status }}">{{ s.status_label }}{% if s.status == 'running' %} {{ s.percent }}%{% endif %}</span>
+      <progress max="100" value="{{ s.percent }}"></progress>
+      {% if s.status == 'running' %}
+      <form method="post" action="/jobs/{{ job.id }}/steps/{{ s.name }}/cancel"><button type="submit">Cancelar</button></form>
+      {% else %}
+      <form method="post" action="/jobs/{{ job.id }}/steps/{{ s.name }}/start"><button type="submit">Rodar</button></form>
+      {% endif %}
+    {% endif %}
+    {% if s.message %}<span class="step-message">{{ s.message }}</span>{% endif %}
+  </li>
+  {% endfor %}
+</ol>
+
+{% if transcript %}
+<section class="transcript">
+  {% if transcript.error %}
+  <p>{{ transcript.error }}</p>
+  {% else %}
+  <p>{{ transcript.summary }}</p>
+  {% if transcript.flags %}
+  <ul class="flags">
+    {% for f in transcript.flags %}
+    <li>{{ f.label }} · {{ f.start }}–{{ f.end }} · parte {{ f.part }}</li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+  {% endif %}
+</section>
+{% endif %}
+
+<section class="files">
+  <div class="watch-link">
+    {% if can_watch %}
+    <a class="button" href="/jobs/{{ job.id }}/assistir">Assistir</a>
+    {% else %}
+    <button type="button" disabled>Assistir</button>
+    <span class="reason">Precisa da cópia leve (etapa 1) e da legenda com timecode (etapa 5).</span>
+    {% endif %}
+  </div>
+  {% if files.txt %}
+  <form method="post" action="/jobs/{{ job.id }}/open-file">
+    <input type="hidden" name="file" value="legenda.txt">
+    <button type="submit">Abrir o TXT</button>
+    <span>{{ files.txt }}</span>
+  </form>
+  {% endif %}
+  {% if files.srt %}
+  <form method="post" action="/jobs/{{ job.id }}/open-subtitle-edit">
+    <input type="hidden" name="file" value="legenda.srt">
+    <button type="submit">Abrir no Subtitle Edit</button>
+    <span>{{ files.srt }}</span>
+  </form>
+  {% endif %}
+</section>
+
+<section class="disk">
+  <p>Espaço livre: {{ disk_free }} · Este trabalho: {{ job_size }}</p>
+  {% if job.source_trashed %}
+  <p>O original está na Lixeira.</p>
+  {% elif job.source_path %}
+  <form method="post" action="/jobs/{{ job.id }}/original/trash">
+    {% if can_trash %}
+    <label><input type="checkbox" name="confirm" value="sim"> Sei que o original vai para a Lixeira</label>
+    <button type="submit">Mover original para a Lixeira</button>
+    {% else %}
+    <button type="submit" disabled>Mover original para a Lixeira</button>
+    <span class="reason">{{ trash_reason }}</span>
+    {% endif %}
+  </form>
+  <p class="hint">Esvazie a Lixeira para liberar o espaço.</p>
+  {% else %}
+  <p class="hint">Esvazie a Lixeira para liberar o espaço.</p>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Novo trabalho · Legendas Local{% endblock %}
+{% block content %}
+<h1>Novo trabalho</h1>
+{% if not videos and not demo_mode %}
+<p>Nenhum vídeo encontrado na pasta do projeto. Coloque o filme em <code>{{ root }}</code> e recarregue esta página.</p>
+{% else %}
+<form method="post" action="/novo">
+  <p>
+    <label for="name">Nome do trabalho</label><br>
+    <input id="name" name="name" type="text" required>
+  </p>
+  <p>
+    <label for="source">Filme</label><br>
+    <select id="source" name="source">
+      {% if demo_mode %}<option value="">(sem filme — só para testar a tela)</option>{% else %}<option value="">Escolha o filme...</option>{% endif %}
+      {% for v in videos %}<option value="{{ v }}">{{ v }}</option>{% endfor %}
+    </select>
+  </p>
+  <p>
+    <label for="variant">Idioma e variante do filme</label><br>
+    <select id="variant" name="variant" required>
+      <option value="">Escolha...</option>
+      {% for value, label in variants %}<option value="{{ value }}">{{ label }}</option>{% endfor %}
+    </select>
+  </p>
+  <p><button type="submit">Criar trabalho</button></p>
+</form>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Assistir · {{ job.name }} · Legendas Local{% endblock %}
+{% block content %}
+<h1>{{ job.name }} · Assistir</h1>
+{% if not has_preview %}
+<p>A cópia leve ainda não foi criada. Rode a etapa 1.</p>
+<p><a href="/jobs/{{ job.id }}">Voltar</a></p>
+{% else %}
+<div class="watch" data-job="{{ job.id }}">
+  <div class="watch-main">
+    <video id="video" controls preload="metadata" src="/jobs/{{ job.id }}/media/preview.mp4">
+      {% for t in tracks %}
+      <track kind="subtitles" label="{{ t.label }}" srclang="{{ 'en' if t.id == 'en' else 'pt' }}" src="/jobs/{{ job.id }}/subs/{{ t.id }}.vtt" data-track="{{ t.id }}"{% if loop.first %} default{% endif %}>
+      {% endfor %}
+    </video>
+    {% if has_audio %}
+    <div class="wave">
+      <canvas id="wave-all" aria-label="Onda do áudio do filme inteiro"></canvas>
+      <canvas id="wave-zoom" aria-label="Onda do áudio ampliada em volta do ponto que toca"></canvas>
+      <p class="hint">Cinza: volume. Preto embaixo: onde há palavras transcritas. Amarelo: trechos marcados para revisão. Clique para pular o vídeo.</p>
+    </div>
+    {% endif %}
+    {% if tracks %}
+    <div class="tracks">
+      {% for t in tracks %}
+      <button type="button" class="tag{% if loop.first %} on{% endif %}" data-track-button="{{ t.id }}">{{ t.label }}</button>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p class="message-inline">Ainda não há legenda com timecode. Rode a etapa 5.</p>
+    {% endif %}
+    <div class="watch-actions">
+      {% if has_srt %}
+      <form method="post" action="/jobs/{{ job.id }}/open-subtitle-edit">
+        <input type="hidden" name="file" value="legenda.srt">
+        <button type="submit">Abrir no Subtitle Edit</button>
+      </form>
+      {% endif %}
+      <a class="button light" href="/jobs/{{ job.id }}">Voltar</a>
+    </div>
+  </div>
+  <aside id="cue-list" class="cue-list" aria-label="Lista de falas"></aside>
+</div>
+<script type="module" src="/static/watch.js"></script>
+{% endif %}
+{% endblock %}
