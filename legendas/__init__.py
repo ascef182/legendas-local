@@ -1,0 +1,1 @@
+"""Ferramenta local de legendas."""

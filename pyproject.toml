@@ -1,0 +1,25 @@
+[project]
+name = "legendas"
+version = "0.1.0"
+description = "Ferramenta local de legendas"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "fastapi",
+    "uvicorn",
+    "jinja2",
+    "python-multipart",
+    "send2trash",
+]
+
+[project.optional-dependencies]
+asr = ["mlx-whisper", "huggingface_hub"]
+vad = ["silero-vad"]
+music = ["transformers", "torch", "numpy", "huggingface_hub"]
+dev = ["pytest", "httpx"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+markers = [
+    "film: precisa do filme real; defina LEGENDAS_TEST_FILM=/caminho/do/filme.mp4",
+]

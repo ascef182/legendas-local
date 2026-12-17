@@ -1,0 +1,16 @@
+trabalhos/
+models/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.superpowers/
+.impeccable/
+*.mp4
+*.mov
+*.mkv
+*.m4v
+*.wav
+.DS_Store
+/*.srt
+/*.txt
