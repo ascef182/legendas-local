@@ -48,6 +48,17 @@ Para conhecer a tela sem um vídeo: `LEGENDAS_DEMO=1 ./Iniciar.command`
 
 Testes: `uv sync --extra dev && uv run pytest -q`
 
+## Como usar
+
+1. Coloque o vídeo (`.mp4`, `.mov`, `.mkv` ou `.m4v`) na pasta do projeto.
+2. Abra o app, crie um trabalho e escolha o vídeo e o idioma.
+3. Rode as etapas na ordem: **Extrair áudio**, **Transcrever**, **Montar legendas** (`.txt`).
+4. Revise o texto no editor de sua preferência.
+5. Rode **Marcar timecode** para gerar o `.srt`.
+6. Clique em **Assistir** para conferir as legendas sobre o vídeo.
+
+Os arquivos de cada trabalho ficam em `trabalhos/`, que não vai para o git.
+
 ## Próximos passos
 
 - Alinhamento de uma lista de diálogos já existente
